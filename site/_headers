@@ -8,3 +8,6 @@
 
 /index.html
   Cache-Control: public, max-age=300, must-revalidate
+
+/admin
+  Cache-Control: no-store
