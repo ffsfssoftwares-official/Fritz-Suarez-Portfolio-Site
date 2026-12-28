@@ -355,11 +355,61 @@ section[data-scene]{overflow-x:hidden;overflow-x:clip}
 <input id="go" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-label="6-digit authenticator code" placeholder="6-digit authenticator code" hidden><div class="er" id="ge" role="alert"></div>
 <button class="btn" id="gbtn" type="submit">Unlock console</button><div style="display:flex;justify-content:space-between;gap:1rem"><button type="button" class="lnk" id="gfg" hidden>Reset passcode (owner)</button><button type="button" class="lnk" id="gx">Cancel</button></div></form></div>
 <div class="mod" id="pj" role="dialog" aria-modal="true" aria-labelledby="pjt"><div style="max-width:min(94vw,44rem);width:100%"><div id="pjv" style="margin-bottom:1rem"></div><p class="ey" id="pjk" style="margin-bottom:.4rem"></p><h3 id="pjt" style="font-size:1.6rem;font-weight:300;margin-bottom:.6rem"></h3><p id="pjd" style="color:var(--mu)"></p><div class="li" id="pjf" style="margin-top:1rem"></div><div style="display:flex;gap:.6rem;margin-top:1.4rem;flex-wrap:wrap"><button class="btn" id="pjq" type="button">Discuss this project</button><a class="btn o" id="pju" target="_blank" rel="noopener noreferrer" hidden>Visit ↗</a><button class="btn o" id="pjc" type="button">Close</button></div></div></div>
-<div id="cn2" role="dialog" aria-modal="true" aria-label="Editorial console"><div class="cw"><header class="chd"><b style="letter-spacing:.14em">EDITORIAL CONSOLE</b><span class="chip" id="cst"></span><span style="flex:1"></span><button class="btn" id="cph" type="button">Publish</button><button class="btn o" id="clk" type="button">Lock</button><button class="ib" id="cx" type="button" aria-label="Close console">✕</button></header><nav class="tb" id="ct" aria-label="Console sections"></nav><main class="cmain"><p class="n">Visible only to the owner and editors; access is enforced by claude.ai permissions, not by a page password. Flow: Intake → Approve in Queue → Publish regenerates the public page. Ctrl/⌘ S saves the open module.</p><div id="cp"></div></main></div></div>
+<div id="cn2" role="dialog" aria-modal="true" aria-label="Editorial console"><div class="cw"><header class="chd"><b style="letter-spacing:.14em">EDITORIAL CONSOLE</b><span class="chip" id="cst"></span><span style="flex:1"></span><button class="btn" id="cph" type="button">Publish</button><button class="btn o" id="clk" type="button">Lock</button><button class="ib" id="cx" type="button" aria-label="Close console">✕</button></header><nav class="tb" id="ct" aria-label="Console sections"></nav><main class="cmain"><p class="n">Signed in with your email. Flow: Intake → Approve in Queue → Publish regenerates the public page. Ctrl/⌘ S saves the open module.</p><div id="cp"></div></main></div></div>
 <div class="mod" id="md" role="dialog" aria-modal="true" aria-labelledby="mt2"><div><h3 id="mt2" style="margin-bottom:.8rem"></h3><div id="mx" style="color:var(--mu);font-size:.95rem"></div><button class="btn" id="mq" style="margin-top:1.5rem">Close</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" async></script>
 <script type="application/json" id="cms">{"v":0}</script>
+<script>/*cmsx: pages and design added from the console*/
+(function(){
+var C={};try{C=JSON.parse(document.getElementById("cms").textContent)}catch(e){}
+// Custom designs keep their layout and styling; anything that can run code is removed.
+function clean(html){var t=document.createElement("template");t.innerHTML=String(html||"");
+  t.content.querySelectorAll("script,object,embed,base,meta,link,form,frame,frameset,template,animate,set,portal").forEach(function(n){n.remove()});
+  t.content.querySelectorAll("iframe").forEach(function(n){if(!/^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com)\//.test(n.getAttribute("src")||""))n.remove()});
+  t.content.querySelectorAll("*").forEach(function(n){[].slice.call(n.attributes).forEach(function(a){
+    var v=a.value.replace(/[\u0000-\u0020]/g,"").toLowerCase();
+    if(/^on/i.test(a.name)||a.name==="srcdoc"||/^(javascript|vbscript|data:text\/html)/.test(v))n.removeAttribute(a.name)})});
+  return t.content}
+function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+var ok=function(u){return /^(\/_blob\/[0-9a-f]{32}\.[a-z0-9]{3,4}$|https:\/\/)/.test(u||"")};
+var th=C.theme||{},css="",hex=function(v){return /^#[0-9a-f]{6}$/i.test(v||"")};
+if(hex(th.accent))css+=":root,:root[data-accent]{--bl:"+th.accent+";--mb:"+th.accent+"}";
+if(hex(th.gold))css+=":root{--ch:"+th.gold+"}";
+if(hex(th.dark))css+=":root{--bk:"+th.dark+"}";
+if(hex(th.light))css+=":root{--off:"+th.light+"}";
+if(/^\d{2,3}$/.test(th.size||""))css+="html{font-size:"+th.size+"%}";
+if(th.font)css+="body,button,input,textarea,select{font-family:"+String(th.font).replace(/[{};<]/g,"")+"!important}";
+css+=String(th.css||"");
+if(css){var s=el("style");s.textContent=css;document.head.appendChild(s)}
+var main=document.querySelector("main"),contact=document.getElementById("contact");
+var pages=(C.pages||[]).filter(function(p){return !p.hidden&&/^p-[a-z0-9]+$/.test(p.id)});
+pages.forEach(function(p){
+  var sec=el("section");sec.id=p.id;var w=el("div","w");sec.appendChild(w);
+  if(p.eyebrow||p.nav)w.appendChild(el("p","ey",p.eyebrow||p.nav));
+  if(p.title)w.appendChild(el("h2",null,p.title));
+  (p.blocks||[]).forEach(function(b){if(!b)return;
+    if(b.type==="heading")w.appendChild(el("h3",null,b.v||"")).style.marginTop="2rem";
+    if(b.type==="text")String(b.v||"").split(/\n\s*\n/).forEach(function(t){var q=el("p","l",t);q.style.cssText="margin-top:1rem;white-space:pre-line";w.appendChild(q)});
+    if(b.type==="image"&&ok(b.src)){var i=el("img");i.src=b.src;i.alt=b.cap||"";i.loading="lazy";i.style.cssText="max-width:100%;height:auto;margin-top:1.5rem;border-radius:.8rem";w.appendChild(i)}
+    if(b.type==="gallery"){var g=el("div","g g3");g.style.marginTop="1.5rem";(b.items||[]).forEach(function(x){if(!ok(x.src))return;var i=el("img");i.src=x.src;i.alt="";i.loading="lazy";i.style.cssText="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.8rem";g.appendChild(i)});w.appendChild(g)}
+    if(b.type==="video"&&b.src){var y=String(b.src).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/),v=String(b.src).match(/vimeo\.com\/(\d+)/),f=null;
+      if(y||v){f=el("iframe");f.src=y?"https://www.youtube-nocookie.com/embed/"+y[1]:"https://player.vimeo.com/video/"+v[1];f.allowFullscreen=true;f.title=p.title||"Video";f.style.cssText="width:100%;aspect-ratio:16/9;border:0;margin-top:1.5rem;border-radius:.8rem"}
+      else if(ok(b.src)){f=el("video");f.src=b.src;f.controls=true;f.preload="metadata";f.style.cssText="width:100%;margin-top:1.5rem;border-radius:.8rem"}
+      if(f)w.appendChild(f)}
+    if(b.type==="cards"){var k=el("div","g g3");k.style.marginTop="1.5rem";String(b.v||"").split("\n").filter(function(x){return x.trim()}).forEach(function(line){var a=line.split("|"),c=el("div","c");c.appendChild(el("h3",null,a.shift().trim()));c.appendChild(el("p",null,a.join("|").trim()));k.appendChild(c)});w.appendChild(k)}
+    if(b.type==="button"&&ok(b.url)){var a=el("a","btn",b.label||"Open");a.href=b.url;a.target="_blank";a.rel="noopener";var d=el("p");d.style.marginTop="1.5rem";d.appendChild(a);w.appendChild(d)}
+    if(b.type==="html"){var box=el("div");box.style.marginTop="1.5rem";box.appendChild(clean(b.v));w.appendChild(box)}
+  });
+  main.insertBefore(sec,contact&&contact.parentNode===main?contact:null);
+});
+document.addEventListener("DOMContentLoaded",function(){pages.forEach(function(p){
+  if(((C.layout||{}).hidden||[]).indexOf(p.id)>-1)return;
+  ["dn","mo"].forEach(function(n){var box=document.getElementById(n);if(!box)return;var a=el("a",null,p.nav||p.title||"Page");a.href="#"+p.id;
+    a.addEventListener("click",function(){if(n==="mo"){var m=document.getElementById("mb");if(m&&m.getAttribute("aria-expanded")==="true")m.click()}});
+    var last=box.querySelector('a[href="#contact"]');box.insertBefore(a,last)})})});
+})();
+</script>
 <script>
 const SRC=document.documentElement.outerHTML;
 const PK="fsPrefs";let PREF={};try{PREF=JSON.parse(localStorage.getItem(PK)||"{}")||{}}catch(e){PREF={}}
@@ -465,9 +515,9 @@ const y=scrollY;if(y<innerHeight*1.2){const hd=$("#home .hg>div"),gb=$("#gb");if
 requestAnimationFrame(mloop)};if(!RM)requestAnimationFrame(mloop);
 const gl=$(".gl");addEventListener("scroll",()=>{if(scrollY<900)gl.style.transform=`translateY(${scrollY*.15}px)`},{passive:true});
 /* ===== LAYOUT, PROGRESS, UX ===== */
-const safe=u=>/^(\/_blob\/[0-9a-f]{32}|https:\/\/)/.test(u||"")?u:"",im=x=>safe(x.img)?h("img",{className:"th",src:x.img,alt:"",loading:"lazy"}):"";
+const safe=u=>/^(\/_blob\/[0-9a-f]{32}(\.[a-z0-9]{3,4})?|https:\/\/)/.test(u||"")?u:"",im=x=>safe(x.img)?h("img",{className:"th",src:x.img,alt:"",loading:"lazy"}):"";
 const LAY=Object.assign({order:[],hidden:[]},C.layout||{});
-LAY.order.forEach(id=>{const e=$("#"+id);if(e&&id!=="home")$("main").append(e)});
+const LO2=[...LAY.order];if(LO2.length)$$("main>section").forEach(s=>{if(s.id!=="home"&&!LO2.includes(s.id)){const c=LO2.indexOf("contact");LO2.splice(c<0?LO2.length:c,0,s.id)}});LO2.forEach(id=>{const e=$("#"+id);if(e&&id!=="home")$("main").append(e)});
 LAY.hidden.forEach(id=>{const e=$("#"+id);if(e&&id!=="home"&&id!=="contact")e.hidden=true});
 const COPYDEF=[{k:"heroEyebrow",l:"Hero eyebrow",v:"Executive Leadership | Enterprise Transformation | Strategic Partnerships"},{k:"heroHeadline",l:"Hero headline (first sentence is emphasised)",v:"Transforming Businesses. Building Ventures. Enabling Enterprise Growth."},{k:"heroDesc",l:"Hero description",v:"An executive and enterprise transformation leader combining strategic business development, technology expertise, operational leadership, and commercial execution to build scalable businesses and deliver complex enterprise engagements."},{k:"heroCta1",l:"Hero primary button",v:"Explore Executive Portfolio →"},{k:"heroCta2",l:"Hero secondary button",v:"Discuss an Engagement"},{k:"contactCopy",l:"Contact introduction",v:"Whether the opportunity involves executive leadership, enterprise transformation, strategic partnerships, technology commercialization, or a complex business initiative, let's explore how we can create measurable value together."},{k:"availText",l:"Availability text (header)",v:"Open to engagements"},{k:"privacyText",l:"Privacy policy text (blank line = new paragraph)",v:D.modals.privacy[1]},{k:"termsText",l:"Terms of use text (blank line = new paragraph)",v:D.modals.terms[1]},{k:"footerStatement",l:"Footer statement",v:"Connecting leadership, technology, commercial strategy, and enterprise execution to create sustainable business value."}];
 if(C.ts){const u=$("#upd");if(u)u.textContent=" · Updated "+new Date(C.ts).toLocaleDateString("en-PH",{month:"long",year:"numeric"})}
@@ -689,7 +739,7 @@ try{let em=null;try{em=typeof U.email==="function"?await U.email():null}catch(x)
 if(em&&(await hex(String(em).trim().toLowerCase()))!==EMH){gtt.textContent="Access restricted";gtm.textContent="This console is limited to the registered owner account.";[gp,gp2,gm,go,gen,gfg].forEach(x=>x.hidden=true);return}
 ownerFlag=typeof U.isOwner==="function"?!!(await U.isOwner()):false;const s=await db.doc("site/sec").get();SEC=s.exists?s.data():null;setMode(SEC&&SEC.hash?"enter":"create");
 if(!em)gtm.textContent+=" (Account email not provided by the platform here; owner/editor role, passcode and authenticator checks apply.)";gbtn.disabled=false;gp.focus()}catch(e){ge.textContent="Could not verify security settings. Please try again.";gtm.textContent=""}};
-const lock=note=>{UNLOCK=false;clearTimeout(idleT);cn.classList.remove("o");showGate(note)};
+const lock=note=>{if(window.claude.preAuth){if(!/Locked (after|while)/.test(note||""))location.href="/cdn-cgi/access/logout";return}UNLOCK=false;clearTimeout(idleT);cn.classList.remove("o");showGate(note)};
 const armIdle=()=>{clearTimeout(idleT);if(UNLOCK&&idleMs>0)idleT=setTimeout(()=>lock("Locked after inactivity."),idleMs)};
 const okUnlock=()=>{UNLOCK=true;gp.value=gp2.value="";gt.classList.remove("o");open(1);armIdle()};
 ["pointerdown","keydown","scroll"].forEach(t=>cn.addEventListener(t,armIdle,{passive:true,capture:true}));
@@ -737,12 +787,12 @@ const rq=()=>qP.replaceChildren(...(items.length?items.map(i=>h("div",{className
 db.collection("intake").onSnapshot(s=>{items=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts);rq();try{bdg()}catch(e){}},()=>{});
 /* media */
 const mP=h("div"),up=h("input",{type:"file",accept:"image/*,application/pdf,video/mp4"}),ub=h("button",{className:"btn",textContent:"Upload",style:"margin-left:.6rem"}),mm=h("p",{className:"n"}),gr=h("div",{className:"g g3"}),saveM=()=>db.doc("site/media").set(M).then(rm);
-async function rm(){if(!as)return say(mm,"Media uploads require editor access.");try{const r=await as.list();gr.replaceChildren(...r.assets.map(a=>{const u="/_blob/"+a.id,im=a.contentType.startsWith("image/");return h("div",{className:"c"},im?h("img",{src:u,alt:"",style:"aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:.5rem"}):h("p",{textContent:a.contentType}),h("small",{textContent:(a.sizeBytes/1024|0)+" KB"+(M.hero===u?" · HERO":"")+(M.gallery.includes(u)?" · in gallery":"")}),h("div",{style:"display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem"},im?h("button",{className:"btn o",textContent:"Set as hero",onclick:()=>{M.hero=u;saveM()}}):"",im?h("button",{className:"btn o",textContent:M.gallery.includes(u)?"Remove from gallery":"Add to gallery",onclick:()=>{M.gallery=M.gallery.includes(u)?M.gallery.filter(x=>x!==u):[...M.gallery,u];saveM()}}):"",h("button",{className:"btn o",textContent:"Delete",onclick:async e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent="Confirm?";return}await as.delete(a.id);if(M.hero===u)M.hero="";M.gallery=M.gallery.filter(x=>x!==u);saveM()}})))}));say(mm,r.usage.files+" files · "+(r.usage.bytes/1048576).toFixed(1)+" MB used")}catch(e){say(mm,"Could not list media.")}}
+async function rm(){if(!as)return say(mm,"Media uploads require editor access.");try{const r=await as.list();gr.replaceChildren(...r.assets.map(a=>{const u="/_blob/"+a.id,im=a.contentType.startsWith("image/");return h("div",{className:"c"},im?h("img",{src:u,alt:"",style:"aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:.5rem"}):h("p",{textContent:a.contentType}),h("small",{textContent:"/_blob/"+a.id+" · "+(a.sizeBytes/1024|0)+" KB"+(M.hero===u?" · HERO":"")+(M.gallery.includes(u)?" · in gallery":"")}),h("div",{style:"display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem"},im?h("button",{className:"btn o",textContent:"Set as hero",onclick:()=>{M.hero=u;saveM()}}):"",im?h("button",{className:"btn o",textContent:M.gallery.includes(u)?"Remove from gallery":"Add to gallery",onclick:()=>{M.gallery=M.gallery.includes(u)?M.gallery.filter(x=>x!==u):[...M.gallery,u];saveM()}}):"",h("button",{className:"btn o",textContent:"Delete",onclick:async e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent="Confirm?";return}await as.delete(a.id);if(M.hero===u)M.hero="";M.gallery=M.gallery.filter(x=>x!==u);saveM()}})))}));say(mm,r.usage.files+" files · "+(r.usage.bytes/1048576).toFixed(1)+" MB used")}catch(e){say(mm,"Could not list media.")}}
 ub.onclick=async()=>{const f=up.files[0];if(!f||!as)return;say(mm,"Uploading…");try{await as.upload(f,{type:f.type});up.value="";rm()}catch(e){say(mm,"Upload failed: "+(e.message||e.code))}};
 mP.append(up,ub,mm,gr);db.doc("site/media").onSnapshot(s=>{if(s.exists)M=Object.assign({hero:"",gallery:[]},s.data());rm()},()=>rm());
 /* publish */
 const pP=h("div"),pb=h("button",{className:"btn",textContent:"Publish approved content to the public site"}),ps=h("p",{className:"n",textContent:"Only approved items and selected media go live. Re-publishing replaces the previous public version."});
-pb.onclick=async()=>{if(!UNLOCK)return say(ps,"Console is locked.");if(DIRTY.size&&!pb.dataset.w){pb.dataset.w=1;return say(ps,"Unsaved changes in "+[...DIRTY].join(", ")+". Save them first, or press Publish again to publish without them.")}delete pb.dataset.w;const n={v:(C.v||0)+1,ts:Date.now(),bio:"",creds:{},cases:[],vstat:{},media:{hero:M.hero||"",gallery:M.gallery||[]},links:LKS.map(({g,i,t,u,off})=>({g,i,t,u,off:!!off})),layout:LAYS,scenes:SCNS,mods:Object.fromEntries(Object.entries(MODS).filter(([k])=>k!=="integrations"))};
+pb.onclick=async()=>{if(!UNLOCK)return say(ps,"Console is locked.");if(DIRTY.size&&!pb.dataset.w){pb.dataset.w=1;return say(ps,"Unsaved changes in "+[...DIRTY].join(", ")+". Save them first, or press Publish again to publish without them.")}delete pb.dataset.w;const n={v:(C.v||0)+1,ts:Date.now(),bio:"",creds:{},cases:[],vstat:{},media:{hero:M.hero||"",gallery:M.gallery||[]},links:LKS.map(({g,i,t,u,off})=>({g,i,t,u,off:!!off})),layout:LAYS,scenes:SCNS,...(window.claude.extra?window.claude.extra():{pages:C.pages||[],theme:C.theme||{}}),mods:Object.fromEntries(Object.entries(MODS).filter(([k])=>k!=="integrations"))};
 items.filter(i=>i.status==="approved").sort((a,b)=>a.ts-b.ts).forEach(i=>{const d=i.data;if(i.type==="bio")n.bio=d.bio;if(i.type==="cred")n.creds[d.name]={status:d.status,url:d.url};if(i.type==="case")n.cases.push(d);if(i.type==="vstat")n.vstat[d.venture]=d.text});
 const json=JSON.stringify(n).replace(/</g,"\\u003c"),html="<!DOCTYPE html>\n"+SRC.replace(/(<script type="application\/json" id="cms">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
 say(ps,"Publishing…");try{await art.publish(html)}catch(e){say(ps,e.code==="conflict"?"Another edit landed first; the page is reloading.":"Publish failed: "+(e.message||e.code))}};
@@ -763,7 +813,7 @@ db.doc("site/links").onSnapshot(s=>{if(s.exists&&s.data().list&&!lP.contains(doc
 const TT={profile:"Executive Profile",certs:"Certifications & training",stack:"AI & platforms",projects:"Projects & products",expertise:"Expertise",ventures:"Ventures",portfolio:"Portfolio",industries:"Industries",partnerships:"Partnerships",reach:"Global Reach",delivery:"Delivery model",commercial:"Commercial & governance",philosophy:"Philosophy",contact:"Contact"};
 let LAYS={order:[...document.querySelectorAll("main>section")].map(e=>e.id).filter(x=>x!=="home"),hidden:[...LAY.hidden]};
 const yP=h("div"),yl=h("div"),ym=h("p",{className:"n",textContent:"Reorder sections and show or hide them. Section numbers renumber automatically. Applies after Publish."}),ysv=h("button",{className:"btn",textContent:"Save layout"});
-const ry=()=>yl.replaceChildren(...LAYS.order.map((id,k)=>{const b=(t,d)=>h("button",{className:"btn o",textContent:t,"aria-label":d<0?"Move up":"Move down",onclick:()=>{const j=k+d;if(j<0||j>=LAYS.order.length)return;[LAYS.order[k],LAYS.order[j]]=[LAYS.order[j],LAYS.order[k]];ry()}}),hid=LAYS.hidden.includes(id);return h("div",{className:"row"},h("b",{textContent:TT[id]||id,style:"flex:1"}),b("↑",-1),b("↓",1),id==="contact"?h("small",{textContent:"always shown"}):h("button",{className:"btn o",textContent:hid?"Show":"Hide",onclick:()=>{LAYS.hidden=hid?LAYS.hidden.filter(x=>x!==id):[...LAYS.hidden,id];ry()}}))}));
+const ry=()=>yl.replaceChildren(...LAYS.order.map((id,k)=>{const b=(t,d)=>h("button",{className:"btn o",textContent:t,"aria-label":d<0?"Move up":"Move down",onclick:()=>{const j=k+d;if(j<0||j>=LAYS.order.length)return;[LAYS.order[k],LAYS.order[j]]=[LAYS.order[j],LAYS.order[k]];ry()}}),hid=LAYS.hidden.includes(id);return h("div",{className:"row"},h("b",{textContent:TT[id]||(($("#"+id+" h2")||{}).textContent)||id,style:"flex:1"}),b("↑",-1),b("↓",1),id==="contact"?h("small",{textContent:"always shown"}):h("button",{className:"btn o",textContent:hid?"Show":"Hide",onclick:()=>{LAYS.hidden=hid?LAYS.hidden.filter(x=>x!==id):[...LAYS.hidden,id];ry()}}))}));
 ysv.onclick=async()=>{try{await db.doc("site/layout").set(LAYS);say(ym,"Saved. Press Publish to put it live.")}catch(e){say(ym,"Save failed: "+(e.message||e.code))}};
 yP.append(ym,yl,ysv);ry();
 db.doc("site/layout").onSnapshot(s=>{if(s.exists&&s.data().order){const d=s.data();LAYS={order:[...d.order,...LAYS.order.filter(x=>!d.order.includes(x))],hidden:d.hidden||[]};ry()}},()=>{});
@@ -819,17 +869,17 @@ si.onchange=()=>{idleMs=+si.value;try{localStorage.setItem("cIdle",si.value)}cat
 const c0=h("input",{type:"password",placeholder:"Current passcode",autocomplete:"current-password"}),c1=h("input",{type:"password",placeholder:"New passcode (12+ chars)",autocomplete:"new-password"}),c2=h("input",{type:"password",placeholder:"Confirm new passcode",autocomplete:"new-password"}),cbn=h("button",{className:"btn",textContent:"Change passcode"});
 cbn.onclick=async()=>{try{if(!strong(c1.value))return say(sm,"New passcode: 12+ characters with three of lower, upper, number, symbol.");if(c1.value!==c2.value)return say(sm,"New passcodes do not match.");const cur=await kdf(c0.value,unb(SEC.salt),SEC.it);if(!eq(cur,unb(SEC.hash)))return say(sm,"Current passcode is incorrect.");const salt=crypto.getRandomValues(new Uint8Array(16)),hh=await kdf(c1.value,salt,310000);SEC={...SEC,salt:b64(salt),hash:b64(hh),it:310000};await db.doc("site/sec").set({...SEC,ts:Date.now()});c0.value=c1.value=c2.value="";say(sm,"Passcode changed.")}catch(e){say(sm,"Change failed.")}};
 sP.append(sm,sl,h("div",{style:"margin:1rem 0"},si),h("div",{style:"display:grid;gap:.6rem;max-width:22rem"},c0,c1,c2,cbn));
-const DIRTY=new Set(),tabBtn={},dP=h("div"),dcards=h("div",{className:"dcards"});
+window.__dirty=()=>DIRTY.size;const DIRTY=new Set(),tabBtn={},dP=h("div"),dcards=h("div",{className:"dcards"});
 const kv=(t,v,sub)=>h("div",{className:"c"},h("small",{textContent:t,style:"color:#9097A1;letter-spacing:.14em;text-transform:uppercase;font-size:.66rem"}),h("b",{textContent:v,style:"display:block;font-size:1.6rem;font-weight:300;margin:.3rem 0"}),h("p",{textContent:sub||"",style:"font-size:.8rem"}));
 const rdash=async()=>{let media="—";try{if(as){const r=await as.list();media=r.usage.files+" files"}}catch(e){}const tot=Object.keys(MODF).reduce((n,k)=>n+(MODS[k]?MODS[k].length:0),0),dr=items.filter(i=>i.status!=="approved"&&i.type!=="req").length,ap=items.filter(i=>i.status==="approved").length,sc=Object.entries(SCNS).filter(([k,v])=>k!=="profile"&&v!=="off").length;
 dcards.replaceChildren(kv("Published","v"+(C.v||0),C.ts?new Date(C.ts).toLocaleString("en-PH",{dateStyle:"medium",timeStyle:"short"}):"Not published from the console yet"),kv("Modules customised",Object.keys(MODS).length+" / "+Object.keys(MODF).length,tot+" saved line items"),kv("Intake queue",dr+" draft",ap+" approved"),kv("Media",media,"Uploaded images and files"),kv("3D scenes",sc+" / 7","Choose in the Scenes tab"),kv("Security",(SEC&&SEC.hash?"Passcode ✓":"Passcode ✗")+" · "+(SEC&&SEC.otp?"OTP ✓":"OTP ✗"),"Auto-lock "+(idleMs/60000)+" min"))};
 const dact=h("div",{className:"dact"},h("button",{className:"btn",type:"button",textContent:"Publish now",onclick:()=>pb.onclick()}),h("button",{className:"btn o",type:"button",textContent:"Run health check",onclick:()=>{showTab("Health");hb.onclick()}}),h("button",{className:"btn o",type:"button",textContent:"Add intake item",onclick:()=>showTab("Intake")}),h("button",{className:"btn o",type:"button",textContent:"Lock console",onclick:()=>lock("Console locked.")}));
 dP.append(h("p",{className:"n",textContent:"Overview of what is live, what is waiting for approval, and the state of security."}),dcards,dact);
-const panels={Dashboard:dP,Intake:inP,Modules:modP,Queue:qP,Media:mP,Links:lP,Layout:yP,Scenes:scP,Health:hP,Security:sP,Publish:pP};
+const panels={Dashboard:dP,Intake:inP,Modules:modP,Queue:qP,Media:mP,Links:lP,Layout:yP,Scenes:scP,Health:hP,Security:sP,Publish:pP,...(window.claude.panels?window.claude.panels({h,imgField,uid}):{})};
 const bdg=()=>{const q=items.filter(i=>i.status!=="approved"&&i.type!=="req").length;Object.entries(tabBtn).forEach(([k,b])=>{b.lastChild.textContent=k==="Queue"&&q?String(q):(k==="Modules"&&DIRTY.has("Modules")?"●":"")})};
 const showTab=k=>{Object.entries(panels).forEach(([n,q])=>{q.hidden=n!==k});Object.entries(tabBtn).forEach(([n,b])=>b.setAttribute("aria-pressed",n===k));if(k==="Dashboard")rdash();window.scrollTo&&cn.scrollTo&&cn.scrollTo(0,0)};
 Object.entries(panels).forEach(([k,p],i)=>{p.hidden=i>0;const b=h("button",{type:"button","aria-pressed":i==0,onclick:()=>showTab(k)},h("span",{textContent:k}),h("i",{className:"bd"}));tabBtn[k]=b;ct.append(b);cp.append(p)});
-$("#cph").onclick=()=>pb.onclick();$("#clk").onclick=()=>lock("Console locked.");$("#cst").textContent="v"+(C.v||0)+(C.ts?" · published "+new Date(C.ts).toLocaleDateString("en-PH",{month:"short",day:"numeric"}):"");rdash();bdg();
+$("#cph").onclick=()=>pb.onclick();if(window.claude.preAuth){SEC={hash:1,otp:1};cb.onclick=()=>open(1);tabBtn.Security.hidden=true;$("#clk").textContent="Sign out";setTimeout(okUnlock,0)}$("#clk").onclick=()=>lock("Console locked.");$("#cst").textContent="v"+(C.v||0)+(C.ts?" · published "+new Date(C.ts).toLocaleDateString("en-PH",{month:"short",day:"numeric"}):"");rdash();bdg();
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"&&cn.classList.contains("o")){e.preventDefault();if(!modP.hidden)msave.onclick()}});
 })();
 /* ===== 3D SCENES (raw WebGL2 — no libraries). Selectable per section in Console → Scenes ===== */

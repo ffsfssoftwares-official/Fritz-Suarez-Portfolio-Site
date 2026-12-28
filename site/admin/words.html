@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Owner console</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#14171c}
+header{position:sticky;top:0;background:#14171c;color:#fff;padding:.7rem 1rem;display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;z-index:2}
+header b{margin-right:auto}main{max-width:60rem;margin:auto;padding:1rem}
+section{background:#fff;border:1px solid #dde0e5;border-radius:10px;padding:1rem;margin-bottom:1rem}
+h2{font-size:1.05rem;margin:0 0 .5rem}button,a.b,label.b{font:inherit;border:1px solid #aab;border-radius:7px;padding:.35rem .8rem;background:#fff;color:#14171c;cursor:pointer;text-decoration:none}
+button.p{background:#1f6feb;border-color:#1f6feb;color:#fff}button:disabled{opacity:.45;cursor:default}
+input[type=text],textarea{font:inherit;width:100%;box-sizing:border-box;padding:.4rem;border:1px solid #aab;border-radius:7px}
+.hit{border-top:1px solid #eee;padding:.5rem 0}.ctx{color:#667;font-size:.85rem;word-break:break-word}mark{background:#ffe58a}
+.ph{display:inline-block;width:150px;margin:.3rem;vertical-align:top;text-align:center;font-size:.8rem}.ph img{max-width:100%;max-height:120px;display:block;margin:0 auto .3rem}
+iframe{width:100%;height:75vh;border:1px solid #ccd;border-radius:7px;background:#fff}#msg{padding:.6rem 1rem;background:#fff3cd;display:none}
+</style></head><body>
+<header><b>Owner console <small id="who"></small></b>
+<button id="undo" disabled>Undo</button><button id="prev" disabled>Preview</button><button id="down" disabled>Download backup</button>
+<button id="pub" class="p" disabled>Publish</button><a class="b" href="/" target="_blank" rel="noopener">View site</a><a class="b" href="/cdn-cgi/access/logout">Sign out</a></header>
+<div id="msg" role="status"></div>
+<main>
+<section><h2>Change words</h2><p>Type words exactly as they appear on the site. The same words are often stored in two places, so use <b>Change all matches</b> unless you want only one.</p>
+<input type="text" id="q" placeholder="At least 3 characters" disabled><div id="hits"></div></section>
+<section><h2>Change photos and logos</h2><button id="show" disabled>Show images</button><div id="pics"></div></section>
+<section><h2>Replace the whole page</h2><label class="b">Upload a new index.html<input type="file" id="whole" accept=".html" hidden></label></section>
+<section id="pv" hidden><h2>Preview (not published yet)</h2><iframe id="frame" sandbox="allow-scripts" title="Preview"></iframe></section>
+</main>
+<script>
+"use strict";
+var $=function(i){return document.getElementById(i)},src="",saved="",sha="",hist=[];
+function say(t){$("msg").textContent=t;$("msg").style.display=t?"block":"none"}
+function el(t,p){var e=document.createElement(t);Object.assign(e,p||{});return e}
+function buttons(){var on=!!src;["prev","down","q","show"].forEach(function(i){$(i).disabled=!on});$("undo").disabled=!hist.length;$("pub").disabled=!on||src===saved}
+function change(next){hist.push(src);src=next;buttons();search();if($("pics").childNodes.length)pics();if(!$("pv").hidden)preview();say("Changed here only. Press Publish to put it on the site.")}
+// parts of the file that hold image data or program code
+function ranges(re){var r=[],m;re.lastIndex=0;while((m=re.exec(src)))r.push([m.index,m.index+m[0].length]);return r}
+function within(r,i){return r.some(function(x){return i>=x[0]&&i<x[1]})}
+function search(){
+  var q=$("q").value,box=$("hits");box.textContent="";if(q.length<3)return;
+  var data=ranges(/data:[a-z\/+.-]+;base64,[A-Za-z0-9+\/=]+/g),code=ranges(/<script[\s\S]*?<\/script>/g),seen={},found=[];
+  [q,q.replace(/&/g,"&amp;"),q.replace(/'/g,"\u2019"),q.replace(/\u2019/g,"'")].forEach(function(v){
+    for(var i=src.indexOf(v);i>-1&&found.length<60;i=src.indexOf(v,i+v.length))
+      if(!seen[i]&&!within(data,i)){seen[i]=1;found.push([i,v])}});
+  found.sort(function(a,b){return a[0]-b[0]});
+  box.appendChild(el("p",{textContent:found.length?found.length+" match(es)":"No match. Try fewer words."}));
+  function clean(n,i){
+    if(/[<>\\`\r\n]|\$\{/.test(n)){say("Please leave out < > \\ ` and ${ because they would break the page.");return null}
+    n=n.replace(/(^|\s)'/g,"$1\u2018").replace(/'/g,"\u2019").replace(/(^|\s)"/g,"$1\u201c").replace(/"/g,"\u201d");
+    return within(code,i)?n:n.replace(/&/g,"&amp;")}
+  if(found.length>1){
+    var at=el("input",{type:"text",id:"allv",value:q}),ab=el("button",{id:"all",textContent:"Change all matches"});
+    ab.onclick=function(){
+      var next=src;
+      for(var k=found.length-1;k>=0;k--){var i=found[k][0],n=clean(at.value,i);if(n===null)return;next=next.slice(0,i)+n+next.slice(i+found[k][1].length)}
+      change(next)};
+    box.append(at,ab)}
+  found.forEach(function(f){
+    var i=f[0],v=f[1],d=el("div",{className:"hit"}),c=el("div",{className:"ctx"});
+    c.append(src.slice(Math.max(0,i-70),i),el("mark",{textContent:v}),src.slice(i+v.length,i+v.length+70));
+    var t=el("input",{type:"text",value:v.replace(/&amp;/g,"&")}),b=el("button",{textContent:"Change this one"});
+    b.onclick=function(){var n=clean(t.value,i);if(n!==null)change(src.slice(0,i)+n+src.slice(i+v.length))};
+    d.append(c,t,b);box.appendChild(d)})}
+function pics(){
+  var box=$("pics");box.textContent="";var re=/data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+/g,m,done={};
+  while((m=re.exec(src))){(function(url,type){
+    if(done[url]||url.length<400)return;done[url]=1;
+    var d=el("div",{className:"ph"}),img=el("img",{src:url,alt:""}),lab=el("label",{className:"b",textContent:"Replace"}),f=el("input",{type:"file",accept:"image/*",hidden:true});
+    f.onchange=function(){
+      var file=f.files[0];if(!file)return;var im=new Image(),u=new FileReader();
+      u.onload=function(){im.onload=function(){
+        var max=Math.max(img.naturalWidth,img.naturalHeight)||1200,k=Math.min(1,max/Math.max(im.width,im.height));
+        var c=el("canvas",{width:Math.round(im.width*k),height:Math.round(im.height*k)});c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        var out=c.toDataURL(type==="jpeg"?"image/jpeg":"image/png",0.85);change(src.split(url).join(out))};
+        im.onerror=function(){say("That file is not a picture this browser can read.")};im.src=u.result};
+      u.readAsDataURL(file)};
+    lab.appendChild(f);d.append(img,lab);box.appendChild(d)})(m[0],m[1])}}
+function preview(){$("pv").hidden=false;$("frame").srcdoc=src}
+function b64(s){var b=new TextEncoder().encode(s),o="";for(var i=0;i<b.length;i+=32768)o+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(o)}
+$("q").oninput=search;$("show").onclick=pics;$("prev").onclick=function(){preview();$("pv").scrollIntoView()};
+$("undo").onclick=function(){src=hist.pop();buttons();search();if($("pics").childNodes.length)pics();if(!$("pv").hidden)preview();say("Undone.")};
+$("down").onclick=function(){var a=el("a",{href:URL.createObjectURL(new Blob([src],{type:"text/html"})),download:"index.html"});a.click()};
+$("whole").onchange=function(){var f=this.files[0];if(!f||!sha)return;f.text().then(function(t){
+  if(!/<\/html>\s*$/i.test(t))return say("That does not look like a complete web page.");
+  if(t.indexOf('id="cms"')<0||t.indexOf("/*cms"+"x:")<0)return say("That file is not a copy of this site with the console in it, so it was not loaded.");change(t)})};
+$("pub").onclick=function(){
+  if(!confirm("Publish these changes to the live site?"))return;$("pub").disabled=true;say("Publishing...");var sending=src;
+  fetch("/admin/api",{method:"PUT",headers:{"X-Console":"1","X-Sha":sha,"Content-Type":"text/plain"},body:b64(sending)})
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);sha=j.sha;saved=sending;say("Saved. The live site updates in a few minutes (refresh it to check).")})})
+  .catch(function(e){say("Not published: "+e.message+" If you were signed out, use Download backup, then reload.")}).then(buttons)};
+addEventListener("beforeunload",function(e){if(src!==saved){e.preventDefault();e.returnValue=""}});
+say("Loading the page...");
+fetch("/admin/api").then(function(r){
+  if(!r.ok)return r.json().then(function(j){throw new Error(j.error)});
+  sha=r.headers.get("X-Sha");$("who").textContent=r.headers.get("X-Email")||"";return r.text().then(function(t){src=saved=t;buttons();say("")})})
+.catch(function(e){say("Cannot open the editor: "+e.message)});
+</script></body></html>
